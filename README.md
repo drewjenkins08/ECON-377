@@ -1,2 +1,2 @@
 # ECON-377
-Code for econometrics and data analytics.
+Code created and adapted for ECN-377, Introduction to Econometrics and Data Analytics.
