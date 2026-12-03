@@ -353,7 +353,6 @@ SSR = sum(reg3$residuals^2)
 sigmahat = sqrt(SSR / df)
 sigmahat
 
-
 # Rj2:
 reg = lm(bdrms ~ sqrft + lotsize, data = hprice1)
 Rj2 = summary(reg)$r.squared
@@ -377,7 +376,13 @@ sigmahat = 5.4
 sdx = .8
 SSTx = (n - 1) * (sdx)^2
 sigmahat / sqrt(SSTx)
-
+# finding standard error given k, n, and ssr
+n = 49
+k = 2
+SSR = 1383
+df = n - k - 1
+sigmahat = sqrt(SSR/df)
+sigmahat
 # finding standard error from a regression: (the fast way)
 reg3 = lm(price ~ sqrft + bdrms + lotsize, data = hprice1) # so in this circumstance if you put a 3, you find se of bdrms
 summary(reg)$coefficients[__, 2] # assuming MLR, put the variable you are finding the standard error from in the first value of brackets
@@ -483,37 +488,82 @@ sigmahat = sqrt(SSR / df)
 # finging sebjhat
 sigmahat / sqrt(SSTj * (1 - Rj2))
 
-# quiz 12:
-## 1) under MLR1-6 bjhat - bj / sdbjhat has a normal distribution but bjhat - bj / sebjhat has a t distribution, why?
-# standard error replaces the unkown sigma with the estimate sigmahat, which varies from sample to sample
-
-# 3: finding df for bjhat
-k = 5
-n = 182
-df = n - k - 1
-df
-
-# 4: finding t-value given bjhat and sebjhat
+## finding t-value given bjhat and sebjhat
 bjhat = -1.81
 sebjhat = 1.09
 bjhat / sebjhat
-
-## 7: H0: Bj = 0 against H1: Bj > 0 at the 5% level with df = 25, so c = 1.71 the t-value is t = 1.52, what can you conclude?
-# hint: against H1: Bj > 0, reject H0 only if t > c ||| vice versa, Bj < 0, reject H0 only if t < c
-
-# 14: another example of #5 and 11
+# finding t-value given bjhat, sebjhat, and H0:
+bjhat = .24
+sebjhat = .07
+H0bj = .5
+(bjhat - H0bj) / sebjhat
+# finding t-value given wooldridge data
 reg3 = lm(bwght ~ cigs + faminc, data = bwght)
 est3 = summary(reg3)$coefficients[2, 1]
 se3 = summary(reg3)$coefficients[2,2]
 est3 / se3
 summary(reg3)$coefficients[2,3]
+# finding t-value from a regression:
+reg = lm(log(salary) ~ log(sales) + log(mktval) + ceoten, data = ceosal2)
+s = summary(reg)$coefficients
+bjhat = s[2, 1] # change numbers to align with what variables its asking [rows, columns]
+sebjhat = s[2, 2]
+t = (bjhat - .2) / sebjhat # change the number to the beta it gives in the question
+t
 
-# 17: taking slope and changing the scale, in this case decimal to percent (multiplying by 100)
-.0113 * 100
-
-# 20: finding log-log MLR given price at 2000 sqrft with 3 bdrms
+## finding log-log MLR given price at 2000 sqrft with 3 bdrms
 reg5 = lm(log(price) ~ log(sqrft) + bdrms, data = hprice1)
 b0 = reg5$coefficients[1]
 b1 = reg5$coefficients[2]
 b2 = reg5$coefficients[3]
 exp(b0 + b1 * log(2000) + b2 * 3)
+
+## finding SSTj
+SSTj = sum((hprice1$bdrms - mean(hprice1$bdrms))^2)
+# finding SSTj given n, x, and Sxj:
+n = 52
+Sxj = 4.1
+SSTj = (n - 1) * (Sxj)^2
+SSTj
+
+## finding sebjhat
+sigmahat = 11.1
+SSTj = 889
+Rj2 = .72
+sigmahat / sqrt(SSTj * (1 - Rj2))
+# or you can do: (if using a regression)
+summary(reg3)$coefficients[3, 2]
+
+## finding critical value given df and significance level
+df = 34
+qt(.95, df) # IF ALTERNATE HYPO. IS >, DO 100 - C, IF <, JUST PUT C
+
+## finding bias (b1tidle) given deltatilde, and b2
+b2 = -2.4
+delta1tidle = -.84
+b2 * delta1tidle
+
+## finding p-value:
+# two-sided:
+reg = lm(log(salary) ~ log(sales) + log(mktval) + ceoten, data = ceosal2)
+s = summary(reg)$coefficients
+s
+round(s[3, 4], 2)
+# find t-value:
+bjhat = s[2, 1]
+sebjhat = s[2, 2]
+t = (bjhat - .2) / sebjhat # change number with beta it gives in question
+t
+# finding two sided p-value from above^
+2 * (1 - pt(abs(t), df = reg$df.residual))
+# shows confidence intervals
+confint(reg, level = 0.95) # lower bound left, upper bound right
+
+### general notes on accepting/failing to reject null:
+## statistically significant = you reject the hypothesis
+## when aj = 0 and the alternate is <:
+# reject null if t < c, reject alternate if |t| > c
+## when aj = 0 and the alternate is >:
+# reject null if t > c, reject alternate if |t| > c
+## when given graph on what is statistically significant given p-values:
+# statistically significant when p < alpha(confidence interval)
