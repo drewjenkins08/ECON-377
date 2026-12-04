@@ -559,10 +559,7 @@ H0bj = .5
 (bjhat - H0bj) / sebjhat
 # finding t-value given wooldridge data
 reg3 = lm(bwght ~ cigs + faminc, data = bwght)
-est3 = summary(reg3)$coefficients[2, 1]
-se3 = summary(reg3)$coefficients[2,2]
-est3 / se3
-summary(reg3)$coefficients[2,3]
+summary(reg3)$coefficients[3,3]
 # finding t-value from a regression:
 reg = lm(log(salary) ~ log(sales) + log(mktval) + ceoten, data = ceosal2)
 s = summary(reg)$coefficients
