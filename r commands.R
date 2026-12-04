@@ -13,11 +13,6 @@ var(x)
 EX2 = 4
 EX = 20
 EX2 - EX^2
-# or given n and sample variance:
-n <- 33
-var <- 13 # Sy2
-SST <- var * (n - 1)
-SST
 
 ## standard deviation (Sx):
 x = c(0,6,2)
@@ -32,6 +27,13 @@ x = c(1,3,4,5,9)
 sigma = 5
 sd_b1 = sigma / sqrt(sum((x - mean(x))^2))
 sd_b1
+# or if given EX and EX^2:
+EX = 4
+EX2 = 27
+varx = EX2 - EX^2
+sdx = sqrt(varx)
+sdy = 3 * sdx
+sdy
 
 ## covariance (Sxy):
 x = c(1,1,1)
@@ -81,13 +83,13 @@ corXY = covXY / (sdX * sdY)
 corXY
 
 ## percent change:
-xnew = 1
-xold = 1
+xnew = 4.8
+xold = 4.2
 (xnew - xold) / xold * 100
 
 ## percentage point change (difference in the actual points):
-xnew = 1
-xold = 1
+xnew = 4.2
+xold = 4.8
 xnew - xold
 
 ## E[X]:
@@ -108,17 +110,19 @@ EY = 3
 (a * EX) + (b * EY)
 
 ## Var(aX + bY):
-varx = 5
-vary = 11
-covxy = -3.6
-a = 3
+varx = 10
+vary = 10
+covxy = -5.9
+a = 2
 b = -2
 a^2 * varx + b^2 * vary + 2 * a * b * covxy
 
 ## E[Y | X = x]:
-values = c(4,0,5)
-probs = c(.2,.3,.5)
-sum(values * probs)
+values = c(13,23,38)
+probs = c(.5,.3,.2)
+EY = sum(values * probs)
+EY # it could end here, go further if it gives you an equation with the question
+2 * EY + 5
 
 ## E[aY + b | X = x]:
 EYX = 6
@@ -134,29 +138,32 @@ uhat = resid(reg)
 sum(x * uhat)
 
 ## OLS slope (bhat_1):
-covxy = 1
-varx = 1
+covxy = -6
+varx = 4
 covxy / varx
-# or if given correlatoin, standard deviation, and variance:
-corxy = -.6
+# or if given correlation, standard deviation, and variance:
+corxy = -6
 vary = 4
-sdx = 2
-corxy * sqrt(vary) / sdx
+sdx = 5
+corxy / (sdx * sqrt(vary))
+# or if given 
 # or given vectors:
 x = c(6,5,8)
 y = c(1,8,4)
 cov(x, y) / var(x)
 # or given a table of x, y, and probs:
-x = c(6,5,8)
-y = c(1,8,4)
-probs = c(.2,.3,.5)
+x = c(1,2,4,7)
+y = c(3,9,5,12)
+probs = c(.1,.4,.3,.2)
 EX = sum(x * probs)
 EY = sum(y * probs)
 EXY = sum(x * y * probs)
 EX2 = sum(x^2 * probs)
+EY2 = sum(y^2 * probs)
 covxy = EXY - EX * EY
 varx = EX2 - EX^2
-covxy / varx # = Sxy / Sx^2
+vary = EY2 - EY^2
+covxy / (sqrt(varx) * sqrt(vary))
 # or given wooldridge data
 reg = lm(wage ~ educ, wage1)
 b1 = reg$coefficents[2]
@@ -178,9 +185,10 @@ reg2 = lm(wage ~ educ, data = wage1)
 b0 = reg2$coefficients[1]
 
 ## fitted regression line (finding yhat):
-b0 = -.91
-b1 = .54
-x = 4
+# also known as finding sample mean of y given b0hat, b1hat, and mean of x
+b0 = 7
+b1 = 2.2
+x = 3
 b0 + b1 * x
 # or finding OLS line and predicted yhat at given x value:
 x = c(1,6,4)
@@ -218,6 +226,11 @@ SSTj
 SST = 374
 SSR = 88
 SST - SSR
+# finging SSE from wooldridge:
+reg = lm(bwght ~ faminc, data = bwght)
+R2 = summary(reg)$r.squared
+SST = sum((bwght$bwght - mean(bwght$bwght))^2)
+R2 * SST
 
 ## R^2 = 1 - SSR / SST (finding R^2 from SSR and SST):
 SSR = 264
@@ -232,8 +245,8 @@ SST = 121
 R2 = .25
 (1 - R2) * SST
 # SSR from SSE and R^2:
-SSE = 121
-R2  = 0.25
+SSE = 52
+R2  = 0.6
 SST = SSE / R2
 SST - SSE
 
@@ -241,8 +254,12 @@ SST - SSE
 SSE = 72
 SST = 339
 SSE / SST
-# finging SSE from wooldridge:
-sum(reg$residuals^2)
+
+## finding SST from n, sample variance:
+n <- 15
+vary <- 15 # Sy2
+SST <- vary * (n - 1)
+SST
 
 ## sample size (how many ____ are in sample):
 nrow(wage1)
@@ -273,50 +290,67 @@ deltax = 7
 (beta1 / 100) * deltax
 
 ## log-log finding change in y from a change in x:
-beta1 = .48
-deltax = -16
+beta1 = 1.5
+deltax = -3
 beta1 * deltax
 
 # finding percent y changes given a change in x1 and x2
-b1 = .026
-b2 = -.013
-x1 = 4
-x2 = 4
-100 * (b1 * x1 + b2 * x2)
+b1 = .087
+b2 = -.006
+x1 = 1
+x2 = 2
+100 * (b1 * x1 + b2 * x2) # note: this is percent change, if its just askign for value take away th *100
 
-# wooldridge, what percent wage changes when exp and tenure change
+# wooldridge, percent change of a function given MLR regression
 reg = lm(log(wage) ~ educ + exper + tenure, data = wage1)
-b3 = reg$coefficients[3] # exper
-b4 = reg$coefficients[4] # tenure
-100 * (bexper * 2 + btenure * 1)
+bwage = reg$coefficients[1]
+beduc = reg$coefficients[2]
+bexper = reg$coefficients[3] 
+btenure = reg$coefficients[4] 
+100 * (beduc * 1 + btenure * 2) # make sure you change betas in formula to be consistent with whats asked
 
-# whats predicted hourly wage of someone with given quantities of educ, exper, tenure
-b1 = reg$coefficients[1] # wage
-b2 = reg$coefficients[2] # educ
-exp(b1 + (b2 * 12) + (b3 * 10) + (b4 * 3))
+# finding predicted b0 given values for b1, b2, b3
+reg = lm(log(wage) ~ educ + exper + tenure, data = wage1)
+bwage = reg$coefficients[1]
+beduc = reg$coefficients[2]
+bexper = reg$coefficients[3] 
+btenure = reg$coefficients[4] 
+exp(bwage + (beduc * 16) + (bexper * 5) + (btenure * 1))
 coef(reg)
 
 # finding sample mean y given x1bar, x2bar and MLR
-b0 = 3.9
-b1 = 1.9
-b2 = -.5
-x1 = 7.9
-x2 = 3.7
+b0 = 7
+b1 = 3.8
+b2 = .2
+x1 = 15
+x2 = 17
 b0 + b1 * x1 + b2 * x2
 
 # finding MLR slope given b1, b2, delta
-b1tidle = .73
-b2hat = 1.23
-delta1tidle = -.33
+b1tidle = .67
+b2hat = -1.43
+delta1tidle = -.95
 b1hat = b1tidle - b2hat * delta1tidle
 b1hat
 
-# finding b2hat * delta1tidle: from Quiz 10
+# finding SLR predicted y given change in x:
+reg = lm(wage1$wage ~ wage1$tenure, data = wage1)
+b0 = reg$coefficients[1]
+b1 = reg$coefficients[2]
+b1 * 14 # change number to whatever change is
+
+## finding what percentage of sample variation explained by independent variable
+reg = lm(wage ~ tenure, data = wage1)
+summary(reg)$r.squared * 100
+# or finding residual of a specific dataset
+summary(reg)$resid[2]
+
+# finding b2hat * delta1tidle:
 regMLR = lm(price ~ bdrms + sqrft, data = hprice1)
-bhat2MLR = regMLR$coefficients[3]
+bhat2MLR = regMLR$coefficients[3] # change coef number based on what slope it asks for
 
 regSLR = lm(sqrft ~ bdrms, data = hprice1)
-deltatidle = regSLR$coefficients[2]
+deltatidle = regSLR$coefficients[2] # change coef number based on what slope it asks for
 bhat2MLR * deltatidle
 
 # degrees of freedom (df):
@@ -344,14 +378,15 @@ SSR = 381
 sigmahat2 = SSR / (n - 2)
 sigmahat2
 # wooldridge, finding sigmahat having to find df, and then use df to get sigmahat (on exam)
-reg3 = lm(price ~ sqrft + bdrms + lotsize, data = hprice1)
-n = nrow(hprice1)
+reg3 = lm(wage ~ educ + exper + IQ, data = wage2)
+n = nrow(wage2)
 k = 3
 df = n - k - 1
-df
 SSR = sum(reg3$residuals^2)
 sigmahat = sqrt(SSR / df)
 sigmahat
+# finding Rj^2 from above ^ (example finds Rj2 for educ)
+summary(lm(educ ~ exper + IQ, data = wage2))$r.squared # it will ask what variable you want to find Rj2 from, that is new dep. var. and old dep. var. now independent
 
 # Rj2:
 reg = lm(bdrms ~ sqrft + lotsize, data = hprice1)
@@ -385,7 +420,7 @@ sigmahat = sqrt(SSR/df)
 sigmahat
 # finding standard error from a regression: (the fast way)
 reg3 = lm(price ~ sqrft + bdrms + lotsize, data = hprice1) # so in this circumstance if you put a 3, you find se of bdrms
-summary(reg)$coefficients[__, 2] # assuming MLR, put the variable you are finding the standard error from in the first value of brackets
+summary(reg)$coefficients[2, 2] # assuming MLR, put the variable you are finding the standard error from in the first value of brackets
 
 ## finding sample mean y given x1bar, x2bar and MLR
 b0 = 2
@@ -416,6 +451,11 @@ b2 = reg$coefficients[2] # educ
 b3 = reg$coefficients[3] # exper
 b4 = reg$coefficients[4] # tenure
 exp(b1 + (b2 * 12) + (b3 * 10) + (b4 * 3)) # change the blue numbers for the different values given
+# or if SLR:
+reg = lm(wage1$wage ~ wage1$tenure)
+b0 = reg$coefficients[1]
+b1 = reg$coefficients[2]
+b0 + (b1 * 15)
 
 # finding prediction given log-log function with fixed values
 reg2 = lm(log(salary) ~ log(sales) + roe, data = ceosal1)
@@ -430,6 +470,17 @@ b2hat = 1.23
 delta1tidle = -.33
 b1hat = b1tidle - b2hat * delta1tidle
 b1hat
+# or given vectors:
+x = c(1,2,4,7,8)
+y = c(7,2,4,12,12)
+lm(y ~ x) # answer is under the x
+resid(reg) # or if it asks for specific residual
+# finding residuals given vectors with specific observations:
+x = c(2,3,5,8,10,13)
+y = c(15,6,5,8,4,3)
+reg = lm(y ~ x)
+uhat = resid(reg) # answer is whatever # term the observation is
+sum(x * uhat) # so small it should just be 0.
 
 ## finding slope of a indenpendent variable on a dependent variable
 reg4 = lm(bwght ~ cigs, data = bwght)
@@ -447,11 +498,16 @@ delta1 = reg6$coefficients[2]
 bfamincMLR = reg5$coefficients[3]
 bfamincMLR * delta1
 
-# finding predicted change in log, given a delta in independent variable
-reg = (lm(log(salary) ~ roe, data = ceosal1))
-b1 = coef(reg)['roe']
-deltaroe = 4
-b1 * deltaroe * 100
+## finding predicted change in log-log, given change in x
+reg = (lm(log(salary) ~ log(sales), data = ceosal1))
+b1 = reg$coefficients[2]
+deltaroe = 8
+b1 * deltaroe
+# finding predicted change in level-log, given change in x
+reg = (lm(log(salary) ~ sales, data = ceosal1))
+b1 = reg$coefficients[2]
+deltaroe = 8
+b1 * deltaroe
 
 # 4 on quiz 10 (first part in the series):
 n = 37
@@ -467,6 +523,10 @@ Rj2 = .56
 SSTj = 131
 seb1hat = sigmahat / sqrt(SSTj * (1 - Rj2))
 seb1hat
+# similar question to this: if sample changes, what would do sd(b1hat) be?
+oldsd = 5.91
+newsd = oldsd / sqrt(8) # change number to change in sample given
+newsd
 
 # 8 on quiz 10 (third part of the series):
 # fidning sigmahat
@@ -489,8 +549,8 @@ sigmahat = sqrt(SSR / df)
 sigmahat / sqrt(SSTj * (1 - Rj2))
 
 ## finding t-value given bjhat and sebjhat
-bjhat = -1.81
-sebjhat = 1.09
+bjhat = 5
+sebjhat = 7
 bjhat / sebjhat
 # finding t-value given bjhat, sebjhat, and H0:
 bjhat = .24
@@ -511,18 +571,18 @@ sebjhat = s[2, 2]
 t = (bjhat - .2) / sebjhat # change the number to the beta it gives in the question
 t
 
-## finding log-log MLR given price at 2000 sqrft with 3 bdrms
+## finding log-log MLR given value at a variable
 reg5 = lm(log(price) ~ log(sqrft) + bdrms, data = hprice1)
 b0 = reg5$coefficients[1]
 b1 = reg5$coefficients[2]
 b2 = reg5$coefficients[3]
-exp(b0 + b1 * log(2000) + b2 * 3)
+exp(b0 + b1 * log(2500) + b2 * 4)
 
 ## finding SSTj
 SSTj = sum((hprice1$bdrms - mean(hprice1$bdrms))^2)
 # finding SSTj given n, x, and Sxj:
-n = 52
-Sxj = 4.1
+n = 15
+Sxj = 15
 SSTj = (n - 1) * (Sxj)^2
 SSTj
 
@@ -539,8 +599,8 @@ df = 34
 qt(.95, df) # IF ALTERNATE HYPO. IS >, DO 100 - C, IF <, JUST PUT C
 
 ## finding bias (b1tidle) given deltatilde, and b2
-b2 = -2.4
-delta1tidle = -.84
+b2 = 7.82
+delta1tidle = .75
 b2 * delta1tidle
 
 ## finding p-value:
